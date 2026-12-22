@@ -1,0 +1,5 @@
+# No third-party packages: this agent runs on the Python standard library alone.
+#
+# If you add one, pin it AND everything it pulls in with ==, written by a resolver, not by hand:
+#     uv pip compile requirements.in --python-version 3.12 --no-header --no-annotate --generate-hashes > requirements.lock
+# then uncomment the two lines in the Dockerfile that install it. Packages are installed at build time only.

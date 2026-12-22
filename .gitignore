@@ -1,0 +1,21 @@
+# secrets: never commit a key file
+.env
+.env.*
+*.env
+*.key
+# the example holds placeholders only, so it is kept
+!.env.example
+
+# python
+__pycache__/
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# editors and systems
+.idea/
+.DS_Store

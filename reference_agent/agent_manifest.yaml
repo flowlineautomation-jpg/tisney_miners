@@ -1,0 +1,26 @@
+manifest_version: "1.0"
+agent:
+  name: "tisney-reference-agent"
+  version: "2.1.2"
+  description: "Picture-book agent: reads reference photos once, plans the story and the two bibles with one text call, paints every page through the platform's gateway, checks and repairs each page, reviews the book as a whole, delivers the pictures to the artifact store."
+  entrypoint: "python -m src.main"
+  healthcheck: "/healthz"
+protocol:
+  version: "1.0"
+  solve_endpoint: "/v1/solve"
+challenges:
+  - "2D_WATERCOLOR"
+capabilities:            # only what is implemented AND tested; the validator's resource limits override anything declared here
+  full_book_generation: true
+  page_level_repair: true          # src/paint.py: cheap checks, one vision critic, redraw with the critic's complaint, best candidate kept
+  cross_page_consistency: true     # src/paint.py: Character/Style Bibles on every prompt, a numbered contact-sheet review, the worst page redrawn
+  multilingual_generation: true    # src/craft.py + src/story.py: text in the book's language, checked; tried live in Spanish
+runtime:
+  writable_workspace: "/work"
+  output_directory: "/work/output"
+  gpu_required: false
+  max_parallel_tasks: 1
+  supports_task_cancellation: false
+providers:
+  supported_proxy: true
+  provider_ids: ["openrouter", "chutes"]

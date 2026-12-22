@@ -1,0 +1,4 @@
+# Everything here needs the owner's review before it is merged. This toolkit reads a miner's hotkey and sends the miner's provider key,
+# so a change to it, to the build, or to the CI that checks it is a change to something miners trust.
+# (Branch protection on `main` must require "Review from Code Owners" for this file to have any effect.)
+*  @flowlineautomation-jpg

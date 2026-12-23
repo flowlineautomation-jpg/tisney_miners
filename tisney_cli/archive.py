@@ -20,7 +20,7 @@ from tisney_cli.client import ClientError
 MANIFEST = "agent_manifest.yaml"
 #: the platform's development limits; they only stop a wrong directory from being read into memory
 MAX_FILES = 5_000
-MAX_UNPACKED_BYTES = 250 * 1024 * 1024
+MAX_UNPACKED_BYTES = 100 * 1024 * 1024
 
 _VCS, _CACHE, _VENV, _ENV = "version control", "cache", "virtual environment", "environment file"
 _EDITOR, _KEY, _WALLET = "editor or system file", "key or credential", "wallet"

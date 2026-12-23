@@ -296,8 +296,8 @@ uv pip compile requirements.in --python-version 3.12 --no-header --no-annotate -
 
 | Limit | Value |
 |---|---|
-| archive size | 50 MiB |
-| unpacked size | 250 MiB |
+| archive size | 20 MiB |
+| unpacked size | 100 MiB |
 | files and folders | 5,000 |
 | compression ratio | 100 : 1 |
 | path depth / length | 20 levels / 512 bytes |

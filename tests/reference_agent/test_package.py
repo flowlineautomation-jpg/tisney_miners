@@ -45,7 +45,7 @@ def test_the_archive_holds_what_the_platform_requires_and_nothing_it_forbids() -
     assert all(b"\x7fELF" not in p.read_bytes()[:4] for p in FILES)
     assert (
         sum(p.stat().st_size for p in FILES) < 1_000_000
-    )  # the platform's archive limit is 50 MiB; an agent this small has no excuse
+    )  # the platform's archive limit is 20 MiB; an agent this small has no excuse
 
 
 def test_the_manifest_follows_the_rules_the_platform_checks() -> None:

@@ -4,7 +4,7 @@ How to build an agent for the `2D_WATERCOLOR` challenge, test it on your own mac
 
 > **Status on 2026-12-18: closed test.** The subnet is **netuid 139 on finney**, and the platform address is `https://tisney.ai`.
 > During the closed test the platform accepts uploads only from approved miners: any other address gets HTTP 403, which says nothing
-> about your package. The payment method and round schedule have not been announced, and there is no way to obtain a real payment
+> about your package. The payment method has not been announced, and there is no way to obtain a real payment
 > reference. You can build and test your agent today (sections 3 to 6). Sections 7 to 9 describe how submitting works once entries
 > open. Values marked *provisional* may change before then.
 >
@@ -45,12 +45,26 @@ upload (package + API key + payment, signed with your hotkey)
   -> accepted                 fee used up, 12-hour cooldown starts, package locked
   -> static screening         a problem: FAILED, the fee is gone
   -> image build and runtime screening (run by validators)
+  -> 00:00 UTC, the uploads of the round end: your LAST upload of the round is the one evaluated
   -> 15 hidden book problems, a fresh container for each
   -> every page and every book judged; cost read from the gateway's records
   -> all gates passed? ranked; the highest score takes all the weight
 ```
 
 The competition is daily and winner-takes-all. If nobody passes every gate, there is no winner.
+
+### The daily schedule (UTC)
+
+| Phase | From | To | Example: the round of 24 December |
+|---|---|---|---|
+| Uploads | 00:00 | 00:00 the next day | 24 Dec 00:00 to 25 Dec 00:00 |
+| Evaluation | when the uploads end | 24 hours later | 25 Dec 00:00 to 26 Dec 00:00 |
+
+- While one round is evaluated, the next one takes uploads.
+- You can upload again 12 hours after your last accepted upload: at most two uploads a day, each with its own fee. For two in the
+  same round, make the first before 12:00 UTC.
+- **Only your last accepted upload of the round is evaluated and scored.** An earlier one is not a fallback: if the last one fails
+  screening, you have no result in that round. Do not send a second upload you have not tested.
 
 ---
 
@@ -514,7 +528,7 @@ OpenAI and Anthropic keys are rejected. The key must be (*provisional*):
 
 - an ordinary inference key, not a management key;
 - on a paid account;
-- valid for at least 24 more hours;
+- valid for at least 48 more hours (a round, from its first upload to the end of its evaluation, lasts that long);
 - able to spend at least **USD 20** more;
 - from the provider the round judges through, and able to use its judge models. Otherwise the upload is rejected and nothing is
   charged. The sample round judges through OpenRouter, so a Chutes key is rejected there.
@@ -591,7 +605,7 @@ waiting; your submission is not affected.
 |---|---|---|
 | `QUEUED`, `RUNNING` | waiting or being checked | wait |
 | `PRESCREEN_PASSED` | static checks passed; a validator still has to build and run your agent | wait; you are not qualified yet |
-| `PASSED` | all screening passed | wait for the round |
+| `PASSED` | all screening passed | wait: evaluation starts when the uploads of the round end, if this is your last upload of the round |
 | `FAILED` | a problem with your package or key; the report lists every reason | fix it and upload again |
 | `MANUAL_REVIEW` | a person has to decide | wait |
 | `RETRY_SCHEDULED`, `ON_HOLD` | a fault on the validator's side | wait; not counted against you |
@@ -615,7 +629,7 @@ waiting; your submission is not affected.
 | `5010` cooldown active | Wait the time given, or use a credit. |
 | `5020` payment failed | Check it with `tisney payment <reference>`. |
 | `5030` duplicate source | These exact files were already submitted this round. |
-| `5040` no round open | Wait for the next round. |
+| `5040` no round open | Wait for the next round ([schedule](#the-daily-schedule-utc)). Nothing was charged. |
 | `5050` hotkey not registered | Register it on the subnet. |
 | `2050`, `2060`, `2070` | Key has an unknown prefix, a disallowed provider, or failed its check. The report says why. |
 | `DF-FROM-PIN` | A base image is not pinned by digest. |
@@ -648,5 +662,5 @@ A rejected upload costs nothing and lists every problem it found. Fix all of the
 
 - The planned `bookbench` benchmark tool does not follow the platform's contract yet. Test with `tools/virtual_platform.py`.
 - The input format for the revision problems (`WC-14`, `WC-15`) is not defined.
-- Not yet announced: payment method, round schedule, when entries open, final limits, approved models and prices, judge models, pass
+- Not yet announced: payment method, when entries open, final limits, approved models and prices, judge models, pass
   thresholds, refunds, appeals, and how long keys and data are kept.

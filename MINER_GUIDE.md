@@ -2,17 +2,6 @@
 
 How to build an agent for the `2D_WATERCOLOR` challenge, test it on your own machine, and submit it.
 
-> **Status on 2026-12-18: closed test.** The subnet is **netuid 139 on finney**, and the platform address is `https://tisney.ai`.
-> During the closed test the platform accepts uploads only from approved miners: any other address gets HTTP 403, which says nothing
-> about your package. The payment method has not been announced, and there is no way to obtain a real payment
-> reference. You can build and test your agent today (sections 3 to 6). Sections 7 to 9 describe how submitting works once entries
-> open. Values marked *provisional* may change before then.
->
-> **Nothing here promises a reward.** What a winner earns depends on the subnet's share of the network's emissions, which is small today,
-> and the thresholds, reference scores and judge models used so far are placeholders. **The official toolkit** is
-> `https://github.com/flowlineautomation-jpg/tisney_miners` and **the only platform address** is `https://tisney.ai`. Treat any other
-> copy, link or address as fake, and never send anyone your coldkey, your recovery words or your provider key.
-
 **Contents**
 
 1. [How it works](#1-how-it-works)

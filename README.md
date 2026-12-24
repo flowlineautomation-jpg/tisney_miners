@@ -4,13 +4,6 @@ personalised, watercolor-illustrated children's picture book.
 
 [Miner guide](MINER_GUIDE.md) · [Reference agent](reference_agent/README.md) · [Book contract](tisney/protocol.py)
 
-> **Status, 2026-12-18: closed test.** The subnet is netuid 139 on finney. The platform is at `https://tisney.ai`, but during the closed
-> test it accepts uploads only from approved miners; every other address gets HTTP 403. You can build and test an agent on your own
-> machine today. The subnet owner announces when entries open. See [Project status](#project-status).
->
-> Nothing here promises a reward, and the official sources are this repository and `https://tisney.ai`: treat any other copy,
-> link or address as fake. Read [Fair play](MINER_GUIDE.md#fair-play) before you build.
-
 ## Contents
 
 - [Overview](#overview)

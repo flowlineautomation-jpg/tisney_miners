@@ -37,7 +37,7 @@ upload (package + API key + payment, signed with your hotkey)
   -> evaluation starts at once, on the day of your upload
   -> 15 hidden book problems, a fresh container for each
   -> every page and every book judged; cost read from the gateway's records
-  -> all gates passed? ranked at 12:00 UTC the next day; the highest score takes all the weight
+  -> all gates passed? ranked at 24:00 UTC the next day; the highest score takes all the weight
 ```
 
 The competition is daily and winner-takes-all. If nobody passes every gate, there is no winner.
@@ -47,13 +47,13 @@ The competition is daily and winner-takes-all. If nobody passes every gate, ther
 | Phase | From | To | Example: the round of 24 December |
 |---|---|---|---|
 | Uploads | 00:00 | 00:00 the next day | 24 Dec 00:00 to 25 Dec 00:00 |
-| Evaluation | your upload | 12:00 the next day | from your upload to 25 Dec 12:00 |
-| New incentives | 12:00 the next day | 12:00 the day after | set at 25 Dec 12:00 |
+| Evaluation | your upload | 24:00 the next day | from your upload to 25 Dec 24:00 |
+| New incentives | 24:00 the next day | 24:00 the day after that | set at 25 Dec 24:00 (the same moment as 26 Dec 00:00) |
 
 - Your evaluation does not wait for the uploads of the round to end. The earlier you upload, the more time it has; an upload in
-  the last minute of the day still has 12 hours.
-- The incentives are set anew once a day at **12:00 UTC**, from the round of the day before. Validators then read the new result and
-  set it on the chain, so it shows there some time after 12:00. If the result is not final by then, or nobody qualified, the
+  the last minute of the day still has 24 hours.
+- The incentives are set anew once a day at **24:00 UTC** (midnight), from the round whose uploads ended 24 hours before. Validators
+  then read the new result and set it on the chain, so it shows there some time after midnight. If the result is not final by then, or nobody qualified, the
   weights stay as they are.
 - You can upload again 12 hours after your last accepted upload: at most two uploads a day, each with its own fee. For two in the
   same round, make the first before 12:00 UTC.
@@ -523,7 +523,7 @@ OpenAI and Anthropic keys are rejected. The key must be (*provisional*):
 
 - an ordinary inference key, not a management key;
 - on a paid account;
-- valid for at least 48 more hours (a round, from its first upload to the end of its evaluation, lasts 36 hours);
+- valid for at least 48 more hours (a round, from its first upload to the end of its evaluation, lasts that long);
 - able to spend at least **USD 20** more;
 - from the provider the round judges through, and able to use its judge models. Otherwise the upload is rejected and nothing is
   charged. The sample round judges through OpenRouter, so a Chutes key is rejected there.

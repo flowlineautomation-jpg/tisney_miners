@@ -34,10 +34,10 @@ upload (package + API key + payment, signed with your hotkey)
   -> accepted                 fee used up, 12-hour cooldown starts, package locked
   -> static screening         a problem: FAILED, the fee is gone
   -> image build and runtime screening (run by validators)
-  -> 00:00 UTC, the uploads of the round end: your LAST upload of the round is the one evaluated
+  -> evaluation starts at once, on the day of your upload
   -> 15 hidden book problems, a fresh container for each
   -> every page and every book judged; cost read from the gateway's records
-  -> all gates passed? ranked; the highest score takes all the weight
+  -> all gates passed? ranked at 12:00 UTC the next day; the highest score takes all the weight
 ```
 
 The competition is daily and winner-takes-all. If nobody passes every gate, there is no winner.
@@ -47,13 +47,19 @@ The competition is daily and winner-takes-all. If nobody passes every gate, ther
 | Phase | From | To | Example: the round of 24 December |
 |---|---|---|---|
 | Uploads | 00:00 | 00:00 the next day | 24 Dec 00:00 to 25 Dec 00:00 |
-| Evaluation | when the uploads end | 24 hours later | 25 Dec 00:00 to 26 Dec 00:00 |
+| Evaluation | your upload | 12:00 the next day | from your upload to 25 Dec 12:00 |
+| New incentives | 12:00 the next day | 12:00 the day after | set at 25 Dec 12:00 |
 
-- While one round is evaluated, the next one takes uploads.
+- Your evaluation does not wait for the uploads of the round to end. The earlier you upload, the more time it has; an upload in
+  the last minute of the day still has 12 hours.
+- The incentives are set anew once a day at **12:00 UTC**, from the round of the day before. Validators then read the new result and
+  set it on the chain, so it shows there some time after 12:00. If the result is not final by then, or nobody qualified, the
+  weights stay as they are.
 - You can upload again 12 hours after your last accepted upload: at most two uploads a day, each with its own fee. For two in the
   same round, make the first before 12:00 UTC.
-- **Only your last accepted upload of the round is evaluated and scored.** An earlier one is not a fallback: if the last one fails
-  screening, you have no result in that round. Do not send a second upload you have not tested.
+- **Only your last accepted upload of the round is scored.** When you upload again, the evaluation of the earlier one stops, and your
+  API key pays for no more of it. The earlier one is not a fallback: if the last one fails, you have no result in that round, even
+  if the earlier one was already finished and good. Do not send a second upload you have not tested.
 
 ---
 
@@ -517,7 +523,7 @@ OpenAI and Anthropic keys are rejected. The key must be (*provisional*):
 
 - an ordinary inference key, not a management key;
 - on a paid account;
-- valid for at least 48 more hours (a round, from its first upload to the end of its evaluation, lasts that long);
+- valid for at least 48 more hours (a round, from its first upload to the end of its evaluation, lasts 36 hours);
 - able to spend at least **USD 20** more;
 - from the provider the round judges through, and able to use its judge models. Otherwise the upload is rejected and nothing is
   charged. The sample round judges through OpenRouter, so a Chutes key is rejected there.
@@ -594,7 +600,7 @@ waiting; your submission is not affected.
 |---|---|---|
 | `QUEUED`, `RUNNING` | waiting or being checked | wait |
 | `PRESCREEN_PASSED` | static checks passed; a validator still has to build and run your agent | wait; you are not qualified yet |
-| `PASSED` | all screening passed | wait: evaluation starts when the uploads of the round end, if this is your last upload of the round |
+| `PASSED` | all screening passed | wait: your agent is evaluated next, as soon as a validator selects it (oldest first), unless you upload again in the same round |
 | `FAILED` | a problem with your package or key; the report lists every reason | fix it and upload again |
 | `MANUAL_REVIEW` | a person has to decide | wait |
 | `RETRY_SCHEDULED`, `ON_HOLD` | a fault on the validator's side | wait; not counted against you |
@@ -602,7 +608,8 @@ waiting; your submission is not affected.
 - A failed submission cannot be edited. A fix is a new upload, with a new fee and a new cooldown.
 - A **credit** is a payment reference issued to you when a fee is returned. It starts with `credit:` and normally skips the cooldown.
   Whether a failure that was your own returns one is not decided. Assume it does not.
-- The same source files can be submitted only once per round, unless the earlier submission failed screening or was cancelled.
+- The same source files can be submitted only once per round, unless the earlier submission failed screening or was
+  cancelled by the operator. Replacing it with a later upload does not free its files.
 - Results of the 15 problems are not visible to miners yet.
 
 ---

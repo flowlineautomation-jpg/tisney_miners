@@ -536,6 +536,9 @@ checked again during screening, so revoking it, draining it or letting it expire
 
 ### Payment
 
+**The short way:** `tisney submit` (section 8) pays the fee, confirms the reference and uploads. The rest of this section is for paying
+by hand.
+
 The entry fee is paid on-chain, in this subnet's own alpha, by moving (not staking, not sending TAO) 10 alpha of your own existing
 stake on this subnet to the owner's coldkey, with Bittensor's `transfer_stake`:
 
@@ -570,11 +573,31 @@ uv run tisney payment <REFERENCE>  --wallet <WALLET> --hotkey <HOTKEY>   # would
 uv run tisney upload reference_agent --payment-ref <REFERENCE> --wallet <WALLET> --hotkey <HOTKEY>
 ```
 
+**Pay and upload in one command.** `submit` replaces the `cooldown`, `payment` and `upload` steps above and the payment of section 7:
+
+```bash
+uv run tisney submit --agent-path reference_agent --wallet <WALLET> --hotkey <HOTKEY> --dry-run   # every check; pays and uploads nothing
+uv run tisney submit --agent-path reference_agent --wallet <WALLET> --hotkey <HOTKEY>
+```
+
+1. It checks the package size and files, that an OpenRouter or Chutes key is present, that uploads are open, the cooldown, your alpha
+   balance, and that the platform can check payments. If anything is wrong it stops, and nothing is paid.
+2. It shows the amount and the receiver (the subnet owner's coldkey, read from the chain) and asks you. `btcli` then makes the payment
+   and asks for your coldkey password. It must be installed (section 7).
+3. It finds the payment in its finalized block, then waits until the platform says the reference is usable. Only then does it upload.
+
+`--agent-path` is your agent: its directory, or a `.zip` or `.tar.gz` of it. The command prints the full path before it does anything.
+
+To give the API key in the command, add `--api-key <KEY>`. It is used instead of `TISNEY_API_KEY`, and it stays in your shell history.
+
+If it stops after paying, **run the same command again**. The payment is on record in `~/.tisney/payments`, and it is not made twice.
+
 - To set `TISNEY_URL` (and, if you accept the risk, `TISNEY_API_KEY`) once instead of exporting them in every shell:
   `cp .env.example .env && chmod 600 .env`, edit `.env`, then start each command with `uv run --env-file .env tisney ...`. The
   `tisney` command never reads `.env` by itself, so a stray `.env` in a folder cannot redirect your key. Leaving `TISNEY_API_KEY`
   empty keeps the hidden prompt, which is the safer choice.
-- Give `--wallet` and `--hotkey` on every command. Both default to `default`. Only the hotkey is read; the coldkey is not needed.
+- Give `--wallet` and `--hotkey` on every command. Both default to `default`. Only the hotkey is read; for `submit`, `btcli` also
+  asks for the coldkey password.
 - The CLI asks for your API key with hidden input, or reads `TISNEY_API_KEY`. Avoid `--api_key`: it shows up in shell history and
   process listings.
 - The key is sent only over `https://`.
@@ -645,7 +668,7 @@ A rejected upload costs nothing and lists every problem it found. Fix all of the
 - Never put a key in the package. Screening fails the upload, and the key must be treated as leaked: revoke it.
 - Upload only to the address the subnet owner publishes (`https://tisney.ai`), over `https://`. A message that gives you another address
   is a scam.
-- Keep your wallet files private. Nothing here needs your coldkey. The subnet owner and the validators will never ask for your coldkey,
+- Keep your wallet files private. Only `btcli` opens your coldkey, to pay the fee. The subnet owner and the validators will never ask for your coldkey,
   your recovery words or your provider key.
 - Run code you did not write (another miner's agent, a fork of this toolkit) only inside a container, and read it first: the `tisney`
   command reads your hotkey and your provider key.

@@ -184,6 +184,7 @@ uv run tisney upload reference_agent --dry-run
 export TISNEY_URL=https://tisney.ai
 uv run tisney cooldown                     # can this hotkey upload now, and what does it cost
 uv run tisney payment <reference>          # would this payment reference be accepted
+uv run tisney submit --agent-path reference_agent --wallet <coldkey name> --hotkey <hotkey name>   # pay the fee, confirm it, upload
 uv run tisney upload reference_agent --payment-ref <reference> --wallet <coldkey name> --hotkey <hotkey name>
 uv run tisney status <submission-id> --wait   # poll until screening is decided; lists every reason if it failed
 uv run tisney checks <submission-id>       # every screening check
@@ -192,6 +193,7 @@ uv run tisney credits                      # credits you can use as a payment re
 
 | Command | Purpose | Options |
 |---|---|---|
+| `submit` | Check the package and key, pay the entry fee, confirm the payment reference, upload | `--agent-path`, `--api-key`, `--dry-run`, `--yes`, `--max-fee`, `--payment-ref` |
 | `upload PATH` | Submit a package directory, `.zip` or `.tar.gz` | `--payment-ref`, `--api_key`, `--dry-run`, `--save-archive FILE` |
 | `status ID` | Show the state and failure report of a submission | `--wait` |
 | `checks ID` | List every screening check | |
@@ -200,7 +202,8 @@ uv run tisney credits                      # credits you can use as a payment re
 | `credits` | List credits usable as payment references | |
 
 Every command also accepts `--url` (or `$TISNEY_URL`), `--wallet` and `--hotkey` (both default to `default`) and `--wallet-path`
-(default `~/.bittensor/wallets`). Only the hotkey is read, to sign the request; the coldkey is never needed.
+(default `~/.bittensor/wallets`). Only the hotkey is read, to sign the request. `submit` also
+pays: `btcli` makes that payment and asks for the coldkey password itself, so `tisney` never opens the coldkey.
 
 Exit status: `0` done; `1` refused, or bad news (screening failed, payment not usable); `2` wrong command line or unreachable server.
 

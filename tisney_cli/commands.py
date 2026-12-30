@@ -57,6 +57,15 @@ def _server_options(command: Callable[..., Any]) -> Callable[..., Any]:
     return command
 
 
+_api_key_option = click.option(
+    "--api_key",
+    "--api-key",
+    "api_key",
+    metavar="KEY",
+    help=f"Provider key. Visible in process listings and shell history: prefer ${API_KEY_ENV} or the prompt.",
+)
+
+
 # ------------------------------------------------------------------------------------------ what is needed first
 @contextmanager
 def _local_errors() -> Iterator[None]:
@@ -96,6 +105,14 @@ def _api_key(flag: str | None) -> str:
     if not key or len(key) > 512:
         raise click.UsageError("The API key is empty or longer than 512 characters.")
     return key
+
+
+def _warn_of_a_visible_key(flag: str | None) -> None:
+    if flag is not None:
+        click.echo(
+            f"warning: --api_key is visible in process listings and shell history; prefer ${API_KEY_ENV} or the prompt.",
+            err=True,
+        )
 
 
 def _prompt_api_key() -> str:
@@ -242,6 +259,45 @@ def _describe(package: Package) -> None:
         _say(f"  left out: {name} ({why})")
 
 
+def _send(server: httpx.URL, signer: Signer, package: Package, key: str, payment_ref: str) -> dict[str, Any]:
+    """Upload, and say what came of it. Returns the submission; anything but an accepted upload ends the command."""
+    with PlatformClient(server, signer) as client:
+        _say(f"uploading to {server} as {client.hotkey}")
+        try:
+            response = client.upload(package.data, filename=package.filename, api_key=key, payment_ref=payment_ref)
+        except (httpx.ConnectError, httpx.ConnectTimeout) as error:
+            click.echo(f"Cannot reach the server ({type(error).__name__}); nothing was sent.")
+            raise click.exceptions.Exit(2) from None
+        except httpx.HTTPError as error:
+            click.echo(
+                f"The connection failed ({type(error).__name__}), so it is not known whether the upload arrived."
+            )
+            click.echo(RERUN_ADVICE)
+            raise click.exceptions.Exit(2) from None
+
+    if response.status_code not in (200, 201):
+        _explain(response, key)
+        if response.status_code >= 500:
+            click.echo(RERUN_ADVICE)
+        raise click.exceptions.Exit(1)
+    body = _json_object(response)
+    submission = None if body is None else body.get("submission")
+    if body is None or not isinstance(submission, dict):
+        _say(f"Unexpected answer from the server (HTTP {response.status_code}): {response.text[:2000]}", key)
+        click.echo(RERUN_ADVICE)
+        raise click.exceptions.Exit(1)
+    click.echo("already accepted earlier (not charged again)" if body.get("replayed") else "accepted")
+    _say(
+        f"submission {submission.get('id')}  state {submission.get('state')}"
+        f"  screening {submission.get('screening_status')}",
+        key,
+    )
+    for warning in _items(body.get("warnings")):
+        _say(f"warning [{warning.get('check_id')}]: {warning.get('message')}", key)
+    _say(f"follow it with: tisney status {submission.get('id')} --wait", key)
+    return submission
+
+
 @click.command(
     name="upload",
     short_help="Submit an agent package to the platform.",
@@ -255,13 +311,7 @@ def _describe(package: Package) -> None:
 )
 @click.argument("path", type=click.Path(exists=True, path_type=Path))
 @click.option("--payment-ref", help="Your payment (or credit) reference. Needed unless --dry-run.")
-@click.option(
-    "--api_key",
-    "--api-key",
-    "api_key",
-    metavar="KEY",
-    help=f"Provider key. Visible in process listings and shell history: prefer ${API_KEY_ENV} or the prompt.",
-)
+@_api_key_option
 @click.option("--dry-run", is_flag=True, help="Build the package and list it. Nothing is signed or sent.")
 @click.option(
     "--save-archive",
@@ -280,11 +330,7 @@ def upload(
     hotkey: str,
     wallet_path: str | None,
 ) -> None:
-    if api_key is not None:
-        click.echo(
-            f"warning: --api_key is visible in process listings and shell history; prefer ${API_KEY_ENV} or the prompt.",
-            err=True,
-        )
+    _warn_of_a_visible_key(api_key)
     # Everything that can be refused without the key is refused before it is asked for.
     server = None
     if not dry_run:
@@ -320,40 +366,7 @@ def upload(
             f"Your API key is inside the package ({', '.join(holders)}). Remove it from the files; nothing was sent."
         )
 
-    with PlatformClient(server, signer) as client:
-        _say(f"uploading to {server} as {client.hotkey}")
-        try:
-            response = client.upload(package.data, filename=package.filename, api_key=key, payment_ref=payment_ref)
-        except (httpx.ConnectError, httpx.ConnectTimeout) as error:
-            click.echo(f"Cannot reach the server ({type(error).__name__}); nothing was sent.")
-            raise click.exceptions.Exit(2) from None
-        except httpx.HTTPError as error:
-            click.echo(
-                f"The connection failed ({type(error).__name__}), so it is not known whether the upload arrived."
-            )
-            click.echo(RERUN_ADVICE)
-            raise click.exceptions.Exit(2) from None
-
-    if response.status_code not in (200, 201):
-        _explain(response, key)
-        if response.status_code >= 500:
-            click.echo(RERUN_ADVICE)
-        raise click.exceptions.Exit(1)
-    body = _json_object(response)
-    submission = None if body is None else body.get("submission")
-    if body is None or not isinstance(submission, dict):
-        _say(f"Unexpected answer from the server (HTTP {response.status_code}): {response.text[:2000]}", key)
-        click.echo(RERUN_ADVICE)
-        raise click.exceptions.Exit(1)
-    click.echo("already accepted earlier (not charged again)" if body.get("replayed") else "accepted")
-    _say(
-        f"submission {submission.get('id')}  state {submission.get('state')}"
-        f"  screening {submission.get('screening_status')}",
-        key,
-    )
-    for warning in _items(body.get("warnings")):
-        _say(f"warning [{warning.get('check_id')}]: {warning.get('message')}", key)
-    _say(f"follow it with: tisney status {submission.get('id')} --wait", key)
+    _send(server, signer, package, key, payment_ref)
 
 
 # ------------------------------------------------------------------------------------------ reads

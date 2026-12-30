@@ -41,7 +41,7 @@ it, and text written to instruct or persuade the judge is not allowed (see "Fair
 
 This repository holds the miner side of the pipeline and is covered by the tests under `tests/`; the validator side
 (screening, execution, judging, scoring) is a separate repository, and so is the platform server. The `tisney` command submits a
-package to that server and reads its status (`upload`, `status`, `checks`, `cooldown`, `payment`, `credits`; see the README's
+package to that server and reads its status (`submit`, `upload`, `status`, `checks`, `cooldown`, `payment`, `credits`; see the README's
 "Submitting an agent"); there is no default server address. This repository has no Bittensor weight-setting
 and no public `bookbench` benchmark tool. Don't assume anything else works; check the README's
 "Project status" section before relying on them.
